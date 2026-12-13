@@ -1,0 +1,278 @@
+/* StackShot palette — design tokens per spec (Phase 8) */
+:root {
+  --bg: #09090B;
+  --surface: rgba(24, 24, 27, 0.85);
+  --mint: #00FF66;
+  --border: #27272A;
+  --radius: 6px;
+  --mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Consolas, 'Segoe UI Mono', monospace;
+  --text-dim: #9CA3AF;
+  --pill-w: 12px;
+  --panel-w: 200px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+
+html, body {
+  background: transparent;
+  overflow: hidden;
+  font-family: var(--mono);
+}
+
+#stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+}
+
+/* --- collapsed pill (right edge of stage) --- */
+#pill {
+  position: absolute;
+  top: 0; right: 0;
+  width: var(--pill-w);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-right: none;
+  border-radius: var(--radius) 0 0 var(--radius);
+  cursor: default;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: -2px 0 12px rgba(0, 0, 0, 0.35);
+}
+
+#pillDot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 6px var(--mint);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+#stage.collapsed #pillDot { background: var(--border); box-shadow: none; }
+#stage.flash #pillDot {
+  background: var(--mint);
+  box-shadow: 0 0 12px var(--mint), 0 0 24px var(--mint);
+  animation: pulse 0.6s ease;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(2.2); }
+  100% { transform: scale(1); }
+}
+
+#pillCount {
+  font-size: 10px;
+  color: var(--mint);
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  letter-spacing: 1px;
+}
+
+/* --- expanded panel --- */
+#panel {
+  position: absolute;
+  top: 0; left: 0;
+  width: var(--panel-w);
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: -6px 0 24px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+#stage.expanded #panel { display: flex; animation: slideIn 0.18s ease-out; }
+@keyframes slideIn {
+  from { transform: translateX(-8px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* header */
+#head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 8px 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--mint);
+}
+#title { flex: 1; font-weight: 700; }
+#counter { color: var(--text-dim); }
+#flushBtn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 4px;
+  width: 22px; height: 22px;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+#flushBtn:hover { color: #FF5C5C; border-color: #FF5C5C; }
+#collapseBtn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 4px;
+  width: 22px; height: 22px;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+#collapseBtn:hover { color: var(--mint); border-color: var(--mint); }
+
+/* cards */
+#cards {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#cards::-webkit-scrollbar { width: 3px; }
+#cards::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+#emptyHint {
+  margin: auto;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+  color: #52525B;
+  padding: 0 12px;
+}
+
+.card {
+  position: relative;
+  background: rgba(9, 9, 11, 0.7);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+  cursor: grab;
+  transition: border-color 0.15s, transform 0.15s, opacity 0.2s;
+  animation: cardIn 0.2s ease-out;
+}
+.card:hover { border-color: var(--mint); }
+.card.dragging { opacity: 0.4; transform: scale(0.97); }
+.card.leaving { opacity: 0; transform: translateX(12px); }
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card img {
+  width: 100%;
+  height: 62px;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+  pointer-events: none;
+  background: #000;
+}
+
+.card .meta {
+  margin-top: 3px;
+  font-size: 10px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+/* per-card actions */
+.card-actions {
+  position: absolute;
+  top: 6px; right: 6px;
+  display: flex;
+  gap: 3px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.card:hover .card-actions { opacity: 1; }
+.card-btn {
+  width: 22px; height: 22px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+  color: #E4E4E7;
+  background: rgba(9, 9, 11, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.card-btn:hover { color: var(--mint); border-color: var(--mint); }
+.card-btn:last-child:hover { color: #FF5C5C; border-color: #FF5C5C; }
+
+/* TTL drain bar */
+.card .ttl {
+  height: 2px;
+  margin-top: 3px;
+  background: rgba(39, 39, 42, 0.9);
+  border-radius: 1px;
+  overflow: hidden;
+}
+.card .ttl > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--mint);
+  transform-origin: left center;
+  transition: transform 0.9s linear, background 0.3s;
+}
+.card .ttl > span.low { background: #FF9F43; }
+
+/* footer / bundle handle */
+#foot {
+  padding: 6px;
+  border-top: 1px solid var(--border);
+}
+#bundleBtn {
+  width: 100%;
+  padding: 9px 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: var(--bg);
+  background: var(--mint);
+  border: none;
+  border-radius: var(--radius);
+  cursor: grab;
+  font-weight: 700;
+  transition: box-shadow 0.15s, transform 0.1s;
+}
+#bundleBtn:hover:not(:disabled) { box-shadow: 0 0 12px rgba(0, 255, 102, 0.6); }
+#bundleBtn:active:not(:disabled) { transform: scale(0.97); }
+#bundleBtn:disabled { background: #27272A; color: #52525B; cursor: default; }
+
+/* toast */
+#toast {
+  position: absolute;
+  bottom: 44px;
+  left: 8px; right: 8px;
+  font-size: 11px;
+  color: #FFB4B4;
+  background: rgba(60, 10, 10, 0.9);
+  border: 1px solid #7F1D1D;
+  border-radius: var(--radius);
+  padding: 5px 6px;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+#toast.hidden { opacity: 0; }

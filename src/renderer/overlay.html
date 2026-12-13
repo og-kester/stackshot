@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>StackShot Capture</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100vw; height: 100vh;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.45);
+      cursor: crosshair;
+      font-family: 'JetBrains Mono', 'SF Mono', ui-monospace, Consolas, monospace;
+      user-select: none;
+    }
+    #hint {
+      position: fixed;
+      top: 24px; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(9, 9, 11, 0.9);
+      border: 1px solid #27272A;
+      border-radius: 6px;
+      color: #00FF66;
+      font-size: 12px;
+      letter-spacing: 1px;
+      padding: 8px 14px;
+      pointer-events: none;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    #hint span { color: #9CA3AF; }
+    #sel {
+      position: fixed;
+      border: 1px solid #00FF66;
+      background: rgba(0, 255, 102, 0.08);
+      display: none;
+      pointer-events: none;
+    }
+    #dims {
+      position: fixed;
+      background: #00FF66;
+      color: #09090B;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+      display: none;
+      pointer-events: none;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <div id="hint">STACKSHOT <span>— drag to select region · Esc to cancel</span></div>
+  <div id="sel"></div>
+  <div id="dims"></div>
+
+  <script>
+    const sel = document.getElementById('sel');
+    const dims = document.getElementById('dims');
+    let start = null;
+
+    document.addEventListener('pointerdown', (e) => {
+      start = { x: e.clientX, y: e.clientY };
+      sel.style.left = start.x + 'px';
+      sel.style.top = start.y + 'px';
+      sel.style.width = '0px';
+      sel.style.height = '0px';
+      sel.style.display = 'block';
+    });
+
+    document.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const x = Math.min(e.clientX, start.x);
+      const y = Math.min(e.clientY, start.y);
+      const w = Math.abs(e.clientX - start.x);
+      const h = Math.abs(e.clientY - start.y);
+      sel.style.left = x + 'px';
+      sel.style.top = y + 'px';
+      sel.style.width = w + 'px';
+      sel.style.height = h + 'px';
+      if (w > 4 && h > 4) {
+        dims.style.display = 'block';
+        dims.textContent = `${Math.round(w)} × ${Math.round(h)}`;
+        dims.style.left = (x + w - dims.offsetWidth - 2) + 'px';
+        dims.style.top = (y - dims.offsetHeight - 2) + 'px';
+      } else {
+        dims.style.display = 'none';
+      }
+    });
+
+    document.addEventListener('pointerup', (e) => {
+      if (!start) return;
+      const region = {
+        x: Math.round(Math.min(e.clientX, start.x)),
+        y: Math.round(Math.min(e.clientY, start.y)),
+        width: Math.round(Math.abs(e.clientX - start.x)),
+        height: Math.round(Math.abs(e.clientY - start.y))
+      };
+      start = null;
+      window.stackshot.sendRegion(region);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') window.stackshot.cancelCapture();
+    });
+
+    // Cancel on right-click / leaving focus.
+    document.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      window.stackshot.cancelCapture();
+    });
+    window.addEventListener('blur', () => window.stackshot.cancelCapture());
+  </script>
+</body>
+</html>

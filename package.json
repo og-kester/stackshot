@@ -1,0 +1,42 @@
+{
+  "name": "stackshot",
+  "productName": "StackShot",
+  "version": "1.1.1",
+  "description": "Ephemeral screenshot palette — stage up to 5 screenshots and drag them (singly or as a bundle) into any LLM prompt box.",
+  "main": "src/main/main.js",
+  "author": "Kester",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --win",
+    "dist:portable": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^44.3.0",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.stackshot.app",
+    "productName": "StackShot",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "out"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": true
+    }
+  }
+}

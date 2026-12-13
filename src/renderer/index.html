@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' file: data:; font-src 'self'" />
+  <title>StackShot</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Transparent click-through container; JS toggles interactivity. -->
+  <div id="stage" class="collapsed">
+
+    <!-- Collapsed edge pill: the only hit target while idle -->
+    <div id="pill" title="StackShot — Ctrl+Shift+S to capture, hover to open deck">
+      <div id="pillDot"></div>
+      <div id="pillCount"></div>
+    </div>
+
+    <!-- Expanded deck -->
+    <div id="panel">
+      <header id="head">
+        <span id="title">STACKSHOT</span>
+        <span id="counter"></span>
+        <button id="collapseBtn" title="Collapse deck">›</button>
+        <button id="flushBtn" title="Flush deck (files stay in temp until quit)">✕</button>
+      </header>
+
+      <div id="cards">
+        <div id="emptyHint">Press Ctrl+Shift+S<br/>to capture.<br/>Shots stack here.</div>
+      </div>
+
+      <footer id="foot">
+        <button id="bundleBtn" disabled title="Drag into any prompt box">
+          ⤓ DRAG ALL STACK
+        </button>
+      </footer>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
